@@ -55,8 +55,9 @@ primaryNoIncrement -> [Key DatabaseGenerated(DatabaseGeneratedOption.None)]
 
 ### How to start
 
-ctrl+shift+p and choose 'real-csharp-autocomplete'
-do this each time you open a .NET project
+Press `F5` in VS Code to open the Extension Development Host. Click the **Real C# Autocomplete** icon in the Activity Bar to activate the extension and show the greeting.
+
+You can also run `real-csharp-autocomplete` from the Command Palette (`Ctrl+Shift+P`).
 
 
 ### Real visual studio

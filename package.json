@@ -21,10 +21,28 @@
 		"Other"
 	],
 	"activationEvents": [
-		"onCommand:realautocomplete.real-csharp-autocomplete"
+		"onCommand:realautocomplete.real-csharp-autocomplete",
+		"onView:realautocomplete.helloView"
 	],
 	"main": "./dist/extension.js",
 	"contributes": {
+		"viewsContainers": {
+			"activitybar": [
+				{
+					"id": "realautocomplete",
+					"title": "Real C# Autocomplete",
+					"icon": "./icons/realautocomplete.svg"
+				}
+			]
+		},
+		"views": {
+			"realautocomplete": [
+				{
+					"id": "realautocomplete.helloView",
+					"name": "Welcome"
+				}
+			]
+		},
 		"commands": [
 			{
 				"command": "realautocomplete.real-csharp-autocomplete",

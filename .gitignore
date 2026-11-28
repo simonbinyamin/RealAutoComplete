@@ -9,3 +9,5 @@ settings.json
 tasks.json
 environment*
 environment.ts
+!.vscode/launch.json
+!.vscode/tasks.json
