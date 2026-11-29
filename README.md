@@ -55,9 +55,11 @@ primaryNoIncrement -> [Key DatabaseGenerated(DatabaseGeneratedOption.None)]
 
 ### How to start
 
-Press `F5` in VS Code to open the Extension Development Host. Click the **Real C# Autocomplete** icon in the Activity Bar to activate the extension and show the greeting.
+Press `F5` in VS Code to open the Extension Development Host. Click the **Real C# Autocomplete** icon in the Activity Bar to open **API Smoke Tests**.
 
-You can also run `real-csharp-autocomplete` from the Command Palette (`Ctrl+Shift+P`).
+The view discovers ASP.NET controller actions decorated with HTTP method attributes. Choose a project in a multi-root workspace, enter and save its base URL, then expand an endpoint to configure headers, query parameters, and an optional JSON body. Use **Send request** to run it. The base URL and each endpoint's request settings are stored in VS Code workspace state, separately for each workspace folder.
+
+You can also run **Open API Smoke Tests** from the Command Palette (`Ctrl+Shift+P`).
 
 
 ### Real visual studio

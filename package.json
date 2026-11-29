@@ -22,7 +22,7 @@
 	],
 	"activationEvents": [
 		"onCommand:realautocomplete.real-csharp-autocomplete",
-		"onView:realautocomplete.helloView"
+		"onView:realautocomplete.smokeTests"
 	],
 	"main": "./dist/extension.js",
 	"contributes": {
@@ -38,15 +38,16 @@
 		"views": {
 			"realautocomplete": [
 				{
-					"id": "realautocomplete.helloView",
-					"name": "Welcome"
+					"id": "realautocomplete.smokeTests",
+					"name": "API Smoke Tests",
+					"type": "webview"
 				}
 			]
 		},
 		"commands": [
 			{
 				"command": "realautocomplete.real-csharp-autocomplete",
-				"title": "real-csharp-autocomplete"
+				"title": "Open API Smoke Tests"
 			}
 		]
 	},
