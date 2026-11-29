@@ -1,14 +1,13 @@
 {
-	"name": "realautocomplete",
-	"displayName": "Real C# autocomplete",
-	"description": "Real c# NET auto complete intellisense autocomplete",
-	"version": "2.0.4",
+	"name": "realrouterunner",
+	"displayName": "Routerunner",
+	"description": "Routerunner is a Visual Studio Code extension that helps you run and test API endpoints.",
+	"version": "1.0.0",
 	"publisher": "realvisualstudio",
 	"icon": "icons/head.png",
 	"author": {
 		"name": "Simon Binyamin",
-		"email": "simon.m.binyamin@gmail.com",
-		"url": "https://www.onprodcs.com/"
+		"email": "simon.m.binyamin@gmail.com"
 	},
 	"repository": {
 		"url": "https://github.com/simonbinyamin/RealAutoComplete.git",
@@ -21,24 +20,24 @@
 		"Other"
 	],
 	"activationEvents": [
-		"onCommand:realautocomplete.real-csharp-autocomplete",
-		"onView:realautocomplete.smokeTests"
+		"onCommand:realrouterunner.real-csharp-autocomplete",
+		"onView:realrouterunner.smokeTests"
 	],
 	"main": "./dist/extension.js",
 	"contributes": {
 		"viewsContainers": {
 			"activitybar": [
 				{
-					"id": "realautocomplete",
-					"title": "Real C# Autocomplete",
+					"id": "realrouterunner",
+					"title": "Real Routerunner",
 					"icon": "./icons/realautocomplete.svg"
 				}
 			]
 		},
 		"views": {
-			"realautocomplete": [
+			"realrouterunner": [
 				{
-					"id": "realautocomplete.smokeTests",
+					"id": "realrouterunner.smokeTests",
 					"name": "API Smoke Tests",
 					"type": "webview"
 				}
@@ -46,7 +45,7 @@
 		},
 		"commands": [
 			{
-				"command": "realautocomplete.real-csharp-autocomplete",
+				"command": "realrouterunner.real-csharp-autocomplete",
 				"title": "Open API Smoke Tests"
 			}
 		]
