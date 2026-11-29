@@ -3,6 +3,8 @@ Scans ASP.NET controller endpoints and lets you run saved API smoke tests with c
 
 Explore and test your ASP.NET APIs directly in VS Code. The extension scans your workspace for controller endpoints, lets you set a base URL and configure each request with custom headers, query parameters, and a JSON body, then displays the response and HTTP status. Your base URL and endpoint request settings are saved per project, so they’re ready the next time you open it.
 
+![alt text](https://raw.githubusercontent.com/simonbinyamin/RealAutoComplete/realcompleteV2/icons/pic1.png)
+
 ### How to start
 
 Click on the R icon or
