@@ -1,7 +1,7 @@
 {
-	"name": "realrouterunner",
-	"displayName": "Routerunner",
-	"description": "Routerunner is a Visual Studio Code extension that helps you run and test API endpoints.",
+	"name": "realapitester",
+	"displayName": "Real API Tester",
+	"description": "Real API Tester is a Visual Studio Code extension that helps you run and test API endpoints.",
 	"version": "1.0.0",
 	"publisher": "realvisualstudio",
 	"icon": "icons/head.png",
@@ -20,24 +20,24 @@
 		"Other"
 	],
 	"activationEvents": [
-		"onCommand:realrouterunner.real-csharp-autocomplete",
-		"onView:realrouterunner.smokeTests"
+		"onCommand:realapitester.real-csharp-autocomplete",
+		"onView:realapitester.smokeTests"
 	],
 	"main": "./dist/extension.js",
 	"contributes": {
 		"viewsContainers": {
 			"activitybar": [
 				{
-					"id": "realrouterunner",
-					"title": "Real Routerunner",
+					"id": "realapitester",
+					"title": "Real API Tester",
 					"icon": "./icons/realautocomplete.svg"
 				}
 			]
 		},
 		"views": {
-			"realrouterunner": [
+			"realapitester": [
 				{
-					"id": "realrouterunner.smokeTests",
+					"id": "realapitester.smokeTests",
 					"name": "API Smoke Tests",
 					"type": "webview"
 				}
@@ -45,7 +45,7 @@
 		},
 		"commands": [
 			{
-				"command": "realrouterunner.real-csharp-autocomplete",
+				"command": "realapitester.real-csharp-autocomplete",
 				"title": "Open API Smoke Tests"
 			}
 		]
