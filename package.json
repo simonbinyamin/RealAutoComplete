@@ -2,7 +2,7 @@
 	"name": "realapitester",
 	"displayName": "Real API Tester",
 	"description": "Real API Tester is a Visual Studio Code extension that helps you run and test API endpoints.",
-	"version": "1.0.3",
+	"version": "1.0.4",
 	"publisher": "realvisualstudio",
 	"icon": "icons/head.png",
 	"author": {

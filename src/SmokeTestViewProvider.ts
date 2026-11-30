@@ -271,29 +271,14 @@ export class SmokeTestViewProvider implements vscode.WebviewViewProvider {
 	private async getSettings(project: ProjectInfo): Promise<ProjectSettings> {
 		const key = `smokeTests.${project.id}`;
 		const storedSettings = await this.context.secrets.get(key);
-		const legacySettings = this.context.workspaceState.get<ProjectSettings>(key);
-
-		if (storedSettings !== undefined) {
-			const settings = JSON.parse(storedSettings) as ProjectSettings;
-			if (legacySettings !== undefined) {
-				await this.context.workspaceState.update(key, undefined);
-			}
-			return settings;
-		}
-
-		if (legacySettings !== undefined) {
-			await this.context.secrets.store(key, JSON.stringify(legacySettings));
-			await this.context.workspaceState.update(key, undefined);
-			return legacySettings;
-		}
-
-		return { baseUrl: '', requests: {} };
+		return storedSettings === undefined
+			? { baseUrl: '', requests: {} }
+			: JSON.parse(storedSettings) as ProjectSettings;
 	}
 
 	private async saveSettings(project: ProjectInfo, settings: ProjectSettings): Promise<void> {
 		const key = `smokeTests.${project.id}`;
 		await this.context.secrets.store(key, JSON.stringify(settings));
-		await this.context.workspaceState.update(key, undefined);
 	}
 
 	private postMessage(message: unknown): void {
