@@ -243,6 +243,9 @@ export class SmokeTestViewProvider implements vscode.WebviewViewProvider {
 			const parsedBody = request.body.trim() ? JSON.parse(request.body) : undefined;
 			const url = `${baseUrl.replace(/\/+$/, '')}/${request.path.replace(/^\/+/, '')}`;
 			const headers = toObject(request.headers);
+			if (!Object.keys(headers).some((key) => key.toLowerCase() === 'content-type')) {
+				headers['Content-Type'] = 'application/json';
+			}
 			const params = toObject(request.params);
 			const response = await axios.request({
 				url,
@@ -341,7 +344,7 @@ function valuesFrom(container){return Array.from(container.querySelectorAll('.ro
 function addPair(container, item){const row=el('div',{className:'row'});const key=el('input',{className:'key',placeholder:'Key'});key.value=item.key||'';const value=el('input',{className:'value',placeholder:'Value'});value.value=item.value||'';const enabled=el('input',{className:'enabled',type:'checkbox'});enabled.checked=item.enabled!==false;const add=el('button',{className:'pair-action'},'+');add.type='button';add.setAttribute('aria-label','Add row');add.addEventListener('click',()=>{addPair(container,{key:'',value:'',enabled:true});queueSave({target:container});});const remove=el('button',{className:'pair-action'},'×');remove.type='button';remove.setAttribute('aria-label','Remove row');remove.addEventListener('click',()=>{row.remove();queueSave({target:container});});row.append(key,value,enabled,add,remove);container.appendChild(row);[key,value,enabled].forEach(input=>input.addEventListener('input',queueSave));enabled.addEventListener('change',queueSave);}
 function requestObject(card){return{method:card.dataset.method,path:card.querySelector('.endpoint-path').value,headers:valuesFrom(card.querySelector('.headers')),params:valuesFrom(card.querySelector('.params')),body:card.querySelector('.body').value};}
 function queueSave(event){const card=event&&event.target.closest('.endpoint');if(!card)return;clearTimeout(saveTimer);saveTimer=setTimeout(()=>send('saveRequest',{endpointId:card.dataset.id,request:requestObject(card)}),250);}
-function pairSection(title,className,items){const section=el('div',{className:'section'});section.appendChild(el('strong',{},title));const list=el('div',{className:className});(items&&items.length?items:[{key:'',value:'',enabled:true}]).forEach(item=>addPair(list,item));section.appendChild(list);return section;}
+function pairSection(title,className,items){const section=el('div',{className:'section'});section.appendChild(el('strong',{},title));const list=el('div',{className:className});const defaultItems=className==='headers'?[{key:'Content-Type',value:'application/json',enabled:true}]:[{key:'',value:'',enabled:true}];(items&&items.length?items:defaultItems).forEach(item=>addPair(list,item));section.appendChild(list);return section;}
 function render(data){projectData=data;app.replaceChildren();if(data.projects.length>1){const select=el('select');data.projects.forEach(p=>{const option=el('option',{value:p.id},p.name);option.selected=p.id===data.projectId;select.appendChild(option);});select.addEventListener('change',()=>send('selectProject',{projectId:select.value}));app.appendChild(select);}
 app.appendChild(el('h3',{},'API Smoke Tests'));const refresh=el('button',{},'Refresh endpoints');refresh.addEventListener('click',()=>send('refresh'));app.appendChild(refresh);const base=el('input',{type:'url',placeholder:'https://localhost:5001'});base.value=data.baseUrl||'';const baseSave=el('button',{},'Save base URL');baseSave.addEventListener('click',()=>send('saveBaseUrl',{baseUrl:base.value}));app.append(base,baseSave);
 const status=el('div',{className:'muted'});status.id='status';app.appendChild(status);
