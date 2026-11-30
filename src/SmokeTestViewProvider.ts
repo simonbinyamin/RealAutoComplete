@@ -182,46 +182,48 @@ export class SmokeTestViewProvider implements vscode.WebviewViewProvider {
 			await this.sendProjectData();
 			return;
 		}
-		if (!this.activeProject) {
+		const project = this.activeProject;
+		if (!project) {
 			return;
 		}
 
-		const settings = this.getSettings(this.activeProject);
+		const settings = await this.getSettings(project);
 		if (message.type === 'saveBaseUrl') {
 			settings.baseUrl = message.baseUrl.trim();
-			await this.saveSettings(this.activeProject, settings);
+			await this.saveSettings(project, settings);
 			this.postMessage({ type: 'saved' });
 		} else if (message.type === 'saveRequest') {
 			settings.requests[message.endpointId] = message.request;
-			await this.saveSettings(this.activeProject, settings);
+			await this.saveSettings(project, settings);
 		} else if (message.type === 'runRequest') {
 			settings.requests[message.endpointId] = message.request;
-			await this.saveSettings(this.activeProject, settings);
+			await this.saveSettings(project, settings);
 			await this.runRequest(settings.baseUrl, message.endpointId, message.request);
 		}
 	}
 
 	private async sendProjectData(): Promise<void> {
-		if (!this.activeProject) {
+		const project = this.activeProject;
+		if (!project) {
 			return;
 		}
 
-		const settings = this.getSettings(this.activeProject);
 		try {
+			const settings = await this.getSettings(project);
 			const files = await vscode.workspace.findFiles(
-				new vscode.RelativePattern(this.activeProject.uri, '**/*.cs'),
+				new vscode.RelativePattern(project.uri, '**/*.cs'),
 				'**/{bin,obj,.git}/**'
 			);
 			const endpoints: ApiEndpoint[] = [];
 			for (const file of files) {
 				const content = await vscode.workspace.fs.readFile(file);
-				const relativePath = path.relative(this.activeProject.uri.fsPath, file.fsPath);
+				const relativePath = path.relative(project.uri.fsPath, file.fsPath);
 				endpoints.push(...parseControllerEndpoints(Buffer.from(content).toString('utf8'), relativePath));
 			}
 			this.postMessage({
 				type: 'projectData',
-				projectId: this.activeProject.id,
-				projectName: this.activeProject.name,
+				projectId: project.id,
+				projectName: project.name,
 				projects: this.projects.map(({ id, name }) => ({ id, name })),
 				baseUrl: settings.baseUrl,
 				endpoints,
@@ -263,15 +265,32 @@ export class SmokeTestViewProvider implements vscode.WebviewViewProvider {
 		}
 	}
 
-	private getSettings(project: ProjectInfo): ProjectSettings {
-		return this.context.workspaceState.get<ProjectSettings>(`smokeTests.${project.id}`, {
-			baseUrl: '',
-			requests: {}
-		});
+	private async getSettings(project: ProjectInfo): Promise<ProjectSettings> {
+		const key = `smokeTests.${project.id}`;
+		const storedSettings = await this.context.secrets.get(key);
+		const legacySettings = this.context.workspaceState.get<ProjectSettings>(key);
+
+		if (storedSettings !== undefined) {
+			const settings = JSON.parse(storedSettings) as ProjectSettings;
+			if (legacySettings !== undefined) {
+				await this.context.workspaceState.update(key, undefined);
+			}
+			return settings;
+		}
+
+		if (legacySettings !== undefined) {
+			await this.context.secrets.store(key, JSON.stringify(legacySettings));
+			await this.context.workspaceState.update(key, undefined);
+			return legacySettings;
+		}
+
+		return { baseUrl: '', requests: {} };
 	}
 
-	private saveSettings(project: ProjectInfo, settings: ProjectSettings): Thenable<void> {
-		return this.context.workspaceState.update(`smokeTests.${project.id}`, settings);
+	private async saveSettings(project: ProjectInfo, settings: ProjectSettings): Promise<void> {
+		const key = `smokeTests.${project.id}`;
+		await this.context.secrets.store(key, JSON.stringify(settings));
+		await this.context.workspaceState.update(key, undefined);
 	}
 
 	private postMessage(message: unknown): void {
