@@ -62,12 +62,14 @@ export function parseControllerEndpoints(source: string, sourcePath: string): Ap
 			continue;
 		}
 
-		const previousClassEnd = source.lastIndexOf('}', controllerMatch.index);
+		const previousClassEnd = findPreviousClosingBrace(source, controllerMatch.index);
 		const classHeader = source.slice(previousClassEnd + 1, openBrace);
 		const classBody = source.slice(openBrace + 1, closeBrace);
 		const controllerName = controllerMatch[1].slice(0, -'Controller'.length);
 		const classRouteMatch = /\[\s*Route(?:Attribute)?\s*\(\s*(?:"([^"]*)"|nameof\([^)]*\))\s*\)\s*\]/i.exec(classHeader);
 		const classRoute = classRouteMatch && classRouteMatch[1] ? classRouteMatch[1] : '';
+		const apiVersionMatch = /\[\s*ApiVersion(?:Attribute)?\s*\(\s*"([^"]+)"/i.exec(classHeader);
+		const apiVersion = apiVersionMatch ? apiVersionMatch[1] : '';
 		let attributeMatch: RegExpExecArray | null;
 
 		httpAttribute.lastIndex = 0;
@@ -81,6 +83,7 @@ export function parseControllerEndpoints(source: string, sourcePath: string): Ap
 			const route = explicitRoute
 				? (explicitRoute[1] || explicitRoute[2] || '')
 				: (routeAttribute ? routeAttribute[1] : '');
+			const hasActionRoute = Boolean(explicitRoute || routeAttribute);
 			const following = classBody.slice(attributeMatch.index + attributeMatch[0].length);
 			const signature = methodSignature.exec(following);
 			if (!signature) {
@@ -88,13 +91,15 @@ export function parseControllerEndpoints(source: string, sourcePath: string): Ap
 			}
 
 			const actionName = signature[1];
-			const actionRoute = route || actionName;
+			const actionRoute = hasActionRoute ? route : classRoute ? '' : `${controllerName}/${actionName}`;
 			const resolvedClassRoute = classRoute
 				.replace(/\[controller\]/gi, controllerName)
-				.replace(/\[action\]/gi, actionName);
+				.replace(/\[action\]/gi, actionName)
+				.replace(/\{version:apiVersion\}/gi, apiVersion);
 			const resolvedActionRoute = actionRoute
 				.replace(/\[controller\]/gi, controllerName)
-				.replace(/\[action\]/gi, actionName);
+				.replace(/\[action\]/gi, actionName)
+				.replace(/\{version:apiVersion\}/gi, apiVersion);
 			const combinedRoute = resolvedActionRoute.startsWith('/') || resolvedActionRoute.startsWith('~/')
 				? resolvedActionRoute.replace(/^~?\//, '')
 				: [resolvedClassRoute, resolvedActionRoute].filter(Boolean).join('/');
@@ -112,6 +117,60 @@ export function parseControllerEndpoints(source: string, sourcePath: string): Ap
 	}
 
 	return endpoints;
+}
+
+function findPreviousClosingBrace(source: string, endIndex: number): number {
+	let previousClosingBrace = -1;
+	let inString = false;
+	let inCharacter = false;
+	let inLineComment = false;
+	let inBlockComment = false;
+	let escaped = false;
+
+	for (let index = 0; index < endIndex; index += 1) {
+		const character = source[index];
+		const nextCharacter = source[index + 1];
+
+		if (inLineComment) {
+			if (character === '\n') {
+				inLineComment = false;
+			}
+			continue;
+		}
+		if (inBlockComment) {
+			if (character === '*' && nextCharacter === '/') {
+				inBlockComment = false;
+				index += 1;
+			}
+			continue;
+		}
+		if (inString || inCharacter) {
+			if (escaped) {
+				escaped = false;
+			} else if (character === '\\') {
+				escaped = true;
+			} else if ((inString && character === '"') || (inCharacter && character === '\'')) {
+				inString = false;
+				inCharacter = false;
+			}
+			continue;
+		}
+		if (character === '/' && nextCharacter === '/') {
+			inLineComment = true;
+			index += 1;
+		} else if (character === '/' && nextCharacter === '*') {
+			inBlockComment = true;
+			index += 1;
+		} else if (character === '"') {
+			inString = true;
+		} else if (character === '\'') {
+			inCharacter = true;
+		} else if (character === '}') {
+			previousClosingBrace = index;
+		}
+	}
+
+	return previousClosingBrace;
 }
 
 function findMatchingBrace(source: string, openingIndex: number): number {
